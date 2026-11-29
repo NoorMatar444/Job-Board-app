@@ -113,6 +113,7 @@ export default function Signup() {
         message: 'We sent a confirmation code to your email.',
       });
     } catch (error) {
+      console.log(error);
       if (axios.isAxiosError<NestErrorBody>(error) && error.response) {
         const message = error.response.data?.message ?? error.message;
         const messages = Array.isArray(message) ? message : [message];
@@ -450,7 +451,7 @@ export default function Signup() {
                 <Divider my="lg" label="Already a member?" labelPosition="center" />
 
                 <Text ta="center" size="sm" c="dimmed">
-                  <Anchor href="/login" fw={600}>
+                  <Anchor href="/Login" fw={600}>
                     Sign in to your account
                   </Anchor>
                 </Text>
