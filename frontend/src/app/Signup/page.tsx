@@ -56,7 +56,10 @@ const roles = [
 
 const passwordChecks = [
   { label: '8+ characters', test: (v: string) => v.length >= 8 },
-  { label: 'Upper & lower case', test: (v: string) => /[a-z]/.test(v) && /[A-Z]/.test(v) },
+  {
+    label: 'Upper & lower case',
+    test: (v: string) => /[a-z]/.test(v) && /[A-Z]/.test(v),
+  },
   { label: 'A number', test: (v: string) => /\d/.test(v) },
   { label: 'A symbol', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
 ];
@@ -118,16 +121,23 @@ export default function Signup() {
         const message = error.response.data?.message ?? error.message;
         const messages = Array.isArray(message) ? message : [message];
         if (messages.some((m) => /already exist/i.test(m))) {
-          form.setError('email', { message: 'An account with this email already exists' });
+          form.setError('email', {
+            message: 'An account with this email already exists',
+          });
           return;
         }
         setFormError(messages);
         return;
       }
-      setFormError(['Could not reach the server. Check your connection and try again.']);
+      setFormError([
+        'Could not reach the server. Check your connection and try again.',
+      ]);
     }
   }
 
+  function handleGoogle() {
+    window.location.href = 'http://localhost:3000/api/auth/google';
+  }
   return (
     <div className={classes.shell}>
       <aside className={classes.aside}>
@@ -144,11 +154,12 @@ export default function Signup() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
           <h1 className={classes.headline}>
-            Your next role in the Gulf <span className={classes.headlineAccent}>starts here.</span>
+            Your next role in the Gulf{' '}
+            <span className={classes.headlineAccent}>starts here.</span>
           </h1>
           <p className={classes.lead}>
-            Join thousands of professionals and companies across the UAE, Saudi Arabia, Qatar,
-            Kuwait, Bahrain and Oman.
+            Join thousands of professionals and companies across the UAE, Saudi
+            Arabia, Qatar, Kuwait, Bahrain and Oman.
           </p>
           <div className={classes.stats}>
             {[
@@ -182,8 +193,8 @@ export default function Signup() {
             ))}
           </Group>
           <p className={classes.quote}>
-            “I applied on Monday and had two interviews booked by Wednesday. The whole process
-            felt effortless.”
+            “I applied on Monday and had two interviews booked by Wednesday. The
+            whole process felt effortless.”
           </p>
           <Group gap="sm">
             <Avatar radius="xl" color="brand" variant="filled">
@@ -220,7 +231,12 @@ export default function Signup() {
                     className={classes.successIcon}
                     initial={{ scale: 0, rotate: -20 }}
                     animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 260,
+                      damping: 16,
+                      delay: 0.1,
+                    }}
                   >
                     <MailCheck size={34} />
                   </motion.div>
@@ -279,11 +295,17 @@ export default function Signup() {
                           value={field.value ?? 'candidate'}
                           onChange={field.onChange}
                           label="I want to"
-                          styles={{ label: { marginBottom: 8, fontWeight: 600 } }}
+                          styles={{
+                            label: { marginBottom: 8, fontWeight: 600 },
+                          }}
                         >
                           <SimpleGrid cols={2} spacing="sm">
                             {roles.map((role) => (
-                              <Radio.Card key={role.value} value={role.value} className={classes.roleCard}>
+                              <Radio.Card
+                                key={role.value}
+                                value={role.value}
+                                className={classes.roleCard}
+                              >
                                 <span className={classes.roleIcon}>
                                   <role.icon size={20} />
                                 </span>
@@ -295,7 +317,10 @@ export default function Signup() {
                                     {role.description}
                                   </Text>
                                 </div>
-                                <Radio.Indicator className={classes.indicator} size="xs" />
+                                <Radio.Indicator
+                                  className={classes.indicator}
+                                  size="xs"
+                                />
                               </Radio.Card>
                             ))}
                           </SimpleGrid>
@@ -404,7 +429,11 @@ export default function Signup() {
                           autoComplete="tel"
                           leftSection={<Phone size={18} />}
                           error={fieldState.error?.message}
-                          onChange={(e) => field.onChange(e.currentTarget.value.replace(/[\s-]/g, ''))}
+                          onChange={(e) =>
+                            field.onChange(
+                              e.currentTarget.value.replace(/[\s-]/g, ''),
+                            )
+                          }
                         />
                       )}
                     />
@@ -447,8 +476,14 @@ export default function Signup() {
                     </Button>
                   </Stack>
                 </form>
-
-                <Divider my="lg" label="Already a member?" labelPosition="center" />
+                <Button type="button" onClick={handleGoogle}>
+                  Continue with Google
+                </Button>
+                <Divider
+                  my="lg"
+                  label="Already a member?"
+                  labelPosition="center"
+                />
 
                 <Text ta="center" size="sm" c="dimmed">
                   <Anchor href="/Login" fw={600}>

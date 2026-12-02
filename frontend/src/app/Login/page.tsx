@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Alert, Button, TextInput, Title } from '@mantine/core';
+import { Alert, Anchor, Button, TextInput, Title } from '@mantine/core';
 import { AtSign, BriefcaseBusiness } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { loginSchema, loginSchemaType } from '../schema/loginSchema';
@@ -11,7 +11,7 @@ import { getApiBaseUrl } from '@/lib/env';
 import type { NestErrorBody } from '@/lib/api';
 import { setAuthTokens, type AuthTokens } from '@/lib/auth/tokens';
 import axios from 'axios';
-import classes from './login.module.css'
+import classes from './login.module.css';
 
 export default function Login() {
   const router = useRouter();
@@ -77,9 +77,7 @@ export default function Login() {
           <h1 className={classes.headline}>
             <span className={classes.headlineAccent}>login</span>
           </h1>
-          <p className={classes.lead}>
-            please write your email and password.
-          </p>
+          <p className={classes.lead}>please write your email and password.</p>
         </motion.div>
       </aside>
       <main className={classes.main}>
@@ -136,6 +134,7 @@ export default function Login() {
                   />
                 )}
               />
+              <Anchor href="/ForgetPassword">Forgot password?</Anchor>
               {formError && (
                 <Alert
                   color="red"
