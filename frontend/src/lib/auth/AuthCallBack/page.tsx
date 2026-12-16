@@ -2,7 +2,7 @@
 import React from 'react';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { setAuthTokens } from '@/lib/auth/tokens';
+import { setAuthTokens } from '../tokens';
 export default function AuthCallBack() {
   const router = useRouter();
 

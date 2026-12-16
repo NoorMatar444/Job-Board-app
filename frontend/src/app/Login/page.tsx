@@ -2,7 +2,15 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Alert, Anchor, Button, TextInput, Title } from '@mantine/core';
+import {
+  Alert,
+  Anchor,
+  Button,
+  Divider,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { AtSign, BriefcaseBusiness } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { loginSchema, loginSchemaType } from '../schema/loginSchema';
@@ -11,6 +19,7 @@ import { getApiBaseUrl } from '@/lib/env';
 import type { NestErrorBody } from '@/lib/api';
 import { setAuthTokens, type AuthTokens } from '@/lib/auth/tokens';
 import axios from 'axios';
+import { GoogleButton } from '@/components/GoogleButton';
 import classes from './login.module.css';
 
 export default function Login() {
@@ -56,6 +65,7 @@ export default function Login() {
       ]);
     }
   }
+
   return (
     <div className={classes.shell}>
       <aside className={classes.aside}>
@@ -156,6 +166,14 @@ export default function Login() {
                 Sign in
               </Button>
             </form>
+            <Divider my="lg" label="or" labelPosition="center" />
+            <GoogleButton />
+            <Text ta="center" size="sm" c="dimmed" mt="lg">
+              New here?{' '}
+              <Anchor href="/Signup" fw={600}>
+                Create an account
+              </Anchor>
+            </Text>
           </motion.div>
         </div>
       </main>

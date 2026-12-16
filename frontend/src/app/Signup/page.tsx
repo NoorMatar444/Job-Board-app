@@ -37,6 +37,7 @@ import { signupSchema, signupSchemaType } from '../schema/Signup.schema';
 import axios from 'axios';
 import type { NestErrorBody } from '@/lib/api';
 import { getApiBaseUrl } from '@/lib/env';
+import { GoogleButton } from '@/components/GoogleButton';
 import classes from './signup.module.css';
 
 const roles = [
@@ -135,9 +136,6 @@ export default function Signup() {
     }
   }
 
-  function handleGoogle() {
-    window.location.href = 'http://localhost:3000/api/auth/google';
-  }
   return (
     <div className={classes.shell}>
       <aside className={classes.aside}>
@@ -476,9 +474,8 @@ export default function Signup() {
                     </Button>
                   </Stack>
                 </form>
-                <Button type="button" onClick={handleGoogle}>
-                  Continue with Google
-                </Button>
+                <Divider my="lg" label="or" labelPosition="center" />
+                <GoogleButton label="Sign up with Google" />
                 <Divider
                   my="lg"
                   label="Already a member?"

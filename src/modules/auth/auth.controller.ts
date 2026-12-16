@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpException,
   Post,
   Req,
   Res,
@@ -85,17 +86,33 @@ export class AuthController {
   @Get('google/callback')
   @UseGuards(GoogleOAuthGuard)
   async googleCallback(
-    @Req() req: { user: GoogleProfileUser },
+    @Req() req: { user: GoogleProfileUser | null },
     @Res() res: Response,
   ) {
-    const tokens = await this.authService.googleAuth(req.user);
     const base =
       this.configService.get<string>('FRONTEND_URL') ??
       'http://localhost:3001';
-    const fragment = new URLSearchParams({
-      access_token: tokens.access_token,
-      refresh_token: tokens.refresh_token,
-    }).toString();
-    res.redirect(`${base}/auth/callback#${fragment}`);
+    const redirect = (params: Record<string, string>) =>
+      res.redirect(
+        `${base}/auth/callback#${new URLSearchParams(params).toString()}`,
+      );
+
+    if (!req.user) {
+      return redirect({ error: 'Google sign in was cancelled or failed' });
+    }
+    try {
+      const tokens = await this.authService.googleAuth(req.user);
+      return redirect({
+        access_token: tokens.access_token,
+        refresh_token: tokens.refresh_token,
+      });
+    } catch (error) {
+      return redirect({
+        error:
+          error instanceof HttpException
+            ? error.message
+            : 'Google sign in failed',
+      });
+    }
   }
 }

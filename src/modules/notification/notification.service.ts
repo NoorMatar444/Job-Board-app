@@ -1,18 +1,17 @@
-import { Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Types } from 'mongoose';
+import { ApplicationStatusEnum } from '../../common/enums/application.enum.js';
+import { NotificationTypeEnum } from '../../common/enums/notification.enum.js';
+import { NotificationEvent } from '../../common/events/notification.event.js';
+import { HydratedNotification } from '../../model/notification.model.js';
 import { NotificationRepo } from '../../repo/notification.repo.js';
 import { NotificationGateway } from './notification.gateway.js';
-import { HydratedNotification } from '../../model/notification.model.js';
-import { NotificationTypeEnum } from '../../common/enums/notification.enum.js';
-import { ApplicationStatusEnum } from '../../common/enums/application.enum.js';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { NotificationEvent } from '../../common/events/notification.event.js';
 
 @Injectable()
 export class NotificationService {
   constructor(
     private readonly NotificationRepo: NotificationRepo,
-    @Inject(forwardRef(() => NotificationGateway))
     private readonly NotificationGateway: NotificationGateway,
     private readonly eventEmitter: EventEmitter2,
   ) {}
@@ -99,10 +98,7 @@ export class NotificationService {
         },
       });
       await this.pushLive(recipientId, notification);
-      this.eventEmitter.emit(
-        'job.closed',
-        new NotificationEvent(notification),
-      );
+      this.eventEmitter.emit('job.closed', new NotificationEvent(notification));
       notifications.push(notification);
     }
     return notifications;

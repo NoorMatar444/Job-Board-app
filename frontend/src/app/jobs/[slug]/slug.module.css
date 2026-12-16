@@ -1,0 +1,507 @@
+
+.page {
+    --navy: #0b0d24;
+    --paper: #fbf8f1;
+    --ink: #14173a;
+    --gold: #f5c26b;
+    --brand: #555af1;
+    --mono: var(--font-geist-mono);
+    --gold-deep: #c8891f;
+    --violet: #8b5cf6;
+
+    min-height: 100vh;
+    padding: 48px 24px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    color: white;
+
+    background:
+        radial-gradient(
+            circle at 10% 5%,
+            rgba(85, 90, 241, 0.45),
+            transparent 38%
+        ),
+        linear-gradient(160deg, var(--navy), #32195f 60%, var(--violet));
+
+    position: relative;
+    isolation: isolate;
+}
+
+/* Runway grid */
+.page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0.07) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.07) 1px,
+            transparent 1px
+        );
+
+    background-size: 44px 44px;
+
+    mask-image: radial-gradient(
+        ellipse at center,
+        black 0%,
+        transparent 75%
+    );
+
+    -webkit-mask-image: radial-gradient(
+        ellipse at center,
+        black 0%,
+        transparent 75%
+    );
+}
+
+/* Back link */
+.back {
+    width: 100%;
+    max-width: 900px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 24px;
+
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+}
+
+.backArrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.back:hover .backArrow {
+    transform: translateX(-3px);
+}
+
+/* Main boarding pass */
+.pass {
+    width: 100%;
+    max-width: 900px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+
+    background: var(--paper);
+    color: var(--ink);
+
+    border-radius: 24px;
+    overflow: hidden;
+
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+/* Header */
+.passHeader {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 22px 32px;
+
+    background: linear-gradient(
+        135deg,
+        var(--brand),
+        var(--violet)
+    );
+
+    color: white;
+}
+
+.companyBlock {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Company logo */
+.logo,
+.logoFallback {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.logo {
+    object-fit: contain;
+    background: white;
+    padding: 6px;
+}
+
+.logoFallback {
+    display: grid;
+    place-items: center;
+
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.company {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.passLabel {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.35em;
+    opacity: 0.8;
+}
+
+/* Featured priority strip */
+.priority {
+    grid-column: 1 / -1;
+
+    padding: 6px;
+
+    background: var(--gold);
+    color: var(--navy);
+
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-align: center;
+}
+
+/* Left body */
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    min-width: 0;
+    padding: 32px;
+}
+
+/* Route */
+.route {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.code {
+    font-family: var(--mono);
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.flightPath {
+    position: relative;
+    flex: 1;
+    height: 0;
+
+    border-top: 2px dashed rgba(20, 23, 58, 0.25);
+}
+
+.plane {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    padding: 5px;
+    box-sizing: content-box;
+
+    background: var(--paper);
+}
+
+.codeLabel {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+
+/* Job title */
+.jobTitle {
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+    margin: 0;
+}
+
+/* Information grid */
+.infoGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.infoCell {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 14px;
+
+    background: rgba(20, 23, 58, 0.04);
+    border-radius: 12px;
+}
+
+.infoLabel {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.5;
+}
+
+.infoValue {
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Section headings */
+.sectionLabel {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    opacity: 0.55;
+}
+
+/* Description */
+.description {
+    padding-top: 24px;
+
+    border-top: 1px dashed rgba(20, 23, 58, 0.15);
+
+    font-size: 15px;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+
+/* Skills */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    padding: 4px 10px;
+
+    border-radius: 999px;
+
+    background: rgba(85, 90, 241, 0.1);
+    color: var(--brand);
+
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+/* Right stub */
+.stub {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    padding: 28px;
+
+    background: #f3eee2;
+    border-left: 2px dashed rgba(20, 23, 58, 0.2);
+}
+
+/* Stub notches */
+.stub::before,
+.stub::after {
+    content: "";
+
+    position: absolute;
+    left: -13px;
+
+    width: 24px;
+    height: 24px;
+
+    border-radius: 50%;
+    background: var(--navy);
+}
+
+.stub::before {
+    top: -12px;
+}
+
+.stub::after {
+    bottom: -12px;
+}
+
+/* Salary */
+.stubLabel {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    opacity: 0.5;
+}
+
+.salary {
+    margin-top: 8px;
+
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.salaryPeriod {
+    display: block;
+    margin-top: 5px;
+
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.6;
+}
+
+.undisclosed {
+    font-style: italic;
+}
+
+/* Barcode */
+.barcode {
+    width: 100%;
+    height: 72px;
+
+    background: repeating-linear-gradient(
+        90deg,
+        var(--ink) 0 2px,
+        transparent 2px 3px,
+        var(--ink) 3px 6px,
+        transparent 6px 7px
+    );
+}
+
+/* Ticket number */
+.ticketNo {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    opacity: 0.55;
+    word-break: break-all;
+}
+
+/* Loading skeleton */
+.loading {
+    width: 100%;
+    max-width: 900px;
+    min-height: 580px;
+
+    border-radius: 24px;
+
+    background: linear-gradient(
+        90deg,
+        var(--paper),
+        #f3eee2,
+        var(--paper)
+    );
+
+    background-size: 200% 100%;
+
+    animation: shimmer 1.4s infinite linear;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: 0 0;
+    }
+}
+
+/* Error wrapper */
+.error {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+    .pass {
+        grid-template-columns: 1fr;
+    }
+
+    .stub {
+        border-left: none;
+        border-top: 2px dashed rgba(20, 23, 58, 0.2);
+    }
+
+    .stub::before,
+    .stub::after {
+        display: none;
+    }
+
+    .infoGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .code {
+        font-size: 36px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page {
+        padding: 32px 16px;
+    }
+
+    .passHeader {
+        padding: 18px;
+    }
+
+    .passLabel {
+        font-size: 9px;
+        letter-spacing: 0.15em;
+    }
+
+    .body {
+        padding: 22px 18px;
+    }
+
+    .stub {
+        padding: 24px 18px;
+    }
+
+    .route {
+        gap: 10px;
+    }
+
+    .code {
+        font-size: 30px;
+    }
+
+    .infoGrid {
+        gap: 10px;
+    }
+}
