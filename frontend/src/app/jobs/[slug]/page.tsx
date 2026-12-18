@@ -217,42 +217,70 @@ export default function JobPage() {
             </div>
           </div>
           {getAccessRole() === 'candidate' ? (
-            <form>
-              <Textarea
-                label="Cover letter"
-                placeholder="Type your message..."
-                autosize
-                minRows={4}
-                maxLength={5000}
-                onChange={(event) => setCoverLetter(event.currentTarget.value)}
-              />
-              <input
-                type="file"
-                accept="application/pdf"
-                onChange={(event) =>
-                  setFile(event.currentTarget.files?.[0] ?? null)
-                }
-              >
-                {applying && (
-                  <Button
-                    onSubmit={() => {
-                      void handleApply();
+            <div className={classes.body}>
+              {applied ? (
+                <>
+                  <p className={classes.sent}>Application sent </p>
+
+                  <Link
+                    className={classes.sentLink}
+                    href="/candidate/applications"
+                  >
+                    View applications
+                  </Link>
+                </>
+              ) : (
+                <form
+                  className={classes.apply}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setApplying(true);
+                    void handleApply();
+                  }}
+                >
+                  <Textarea
+                    classNames={{
+                      input: classes.field,
+                      label: classes.fieldLabel,
                     }}
-                  ></Button>
-                )}
-              </input>
-              {token && getAccessRole() !== 'candidate' && (
-                <Button onSubmit={() => router.push('/Login')}>
-                  Log in to apply.
-                </Button>
+                    label="Cover letter"
+                    placeholder="Type your message..."
+                    autosize
+                    minRows={4}
+                    maxLength={5000}
+                    value={coverLetter}
+                    onChange={(event) =>
+                      setCoverLetter(event.currentTarget.value)
+                    }
+                  />
+                  <input
+                    className={classes.file}
+                    type="file"
+                    accept="application/pdf"
+                    onChange={(event) =>
+                      setFile(event.currentTarget.files?.[0] ?? null)
+                    }
+                  />
+                  <Button
+                    className={classes.applyButton}
+                    type="submit"
+                    loading={applying}
+                    disabled={!file}
+                  >
+                    Apply
+                  </Button>
+                  {applyError && <Text c="red">{applyError}</Text>}
+                </form>
               )}
-            </form>
-          ) : applied ? (
-            <>
-              Application sent{' '}
-              <Link href="/candidate/applications">View applications</Link>
-            </>
-          ) : null}
+            </div>
+          ) : (
+            <div className={classes.body}>
+              <Button onClick={() => router.push('/Login')}>
+                Log in to apply
+              </Button>
+            </div>
+          )}
+
           <div className={classes.stub}>
             <div>
               <div className={classes.stubLabel}>SALARY</div>

@@ -13,7 +13,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { CircleAlert, Heart, Plane } from 'lucide-react';
 import classes from '../app/jobs.module.css';
 import { getAccessRole, getAccessToken } from '@/lib/auth/tokens';
-import { headers } from 'next/headers';
+import Link from 'next/link';
 
 export type PublicJob = {
   _id: string;
@@ -227,7 +227,6 @@ export default function Jobs() {
   return (
     <main className={classes.page}>
       <div className={classes.inner}>
-        {/* Header */}
         <p className={classes.eyebrow}>Departures · Gulf</p>
 
         <h1 className={classes.title}>
@@ -235,7 +234,6 @@ export default function Jobs() {
           <span className={classes.titleAccent}>next?</span>
         </h1>
 
-        {/* Search filters */}
         <form className={classes.console} onSubmit={handleSubmit(jobLoads)}>
           <Controller
             name="keyword"
@@ -510,6 +508,7 @@ export default function Jobs() {
                         }}
                       >
                         <Heart
+                          className={`${classes.heart} ${savedIds.includes(job._id) ? classes.heartSaved : ''}`}
                           size={18}
                           fill={
                             savedIds.includes(job._id) ? 'currentColor' : 'none'
