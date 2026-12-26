@@ -1,6 +1,6 @@
 'use client';
 
-import { getAccessToken } from '@/lib/auth/tokens';
+import { getAccessRole, getAccessToken } from '@/lib/auth/tokens';
 import { getApiBaseUrl } from '@/lib/env';
 import { Button, Textarea } from '@mantine/core';
 import axios from 'axios';
@@ -8,6 +8,20 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import classes from '../applications.module.css';
+import type { NestErrorBody } from '@/lib/api';
+
+function formatLabel(value: string) {
+  const formatted = value.replaceAll('_', ' ').toLowerCase();
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+function readError(error: unknown, fallback: string) {
+  if (axios.isAxiosError<NestErrorBody>(error) && error.response) {
+    const message = error.response.data?.message ?? error.message;
+    return Array.isArray(message) ? message.join(' ') : message;
+  }
+  return fallback;
+}
 
 type MyApplication = {
   _id: string;
@@ -33,6 +47,10 @@ export default function Application() {
         router.push('/Login');
         return;
       }
+      if (getAccessRole() !== 'candidate') {
+        router.replace('/');
+        return;
+      }
       try {
         const { data } = await axios.get(
           `${getApiBaseUrl()}/applications/me/${id}`,
@@ -45,7 +63,9 @@ export default function Application() {
       } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 404) {
           setError(`application does not exist`);
+          return;
         }
+        setError(readError(error, 'Could not load the application.'));
       }
     }
 
@@ -69,18 +89,23 @@ export default function Application() {
     }
     const formData = new FormData();
     formData.append('file', file);
-    await axios.patch(
-      `${getApiBaseUrl()}/applications/me/${id}/resume`,
-      formData,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    const { data } = await axios.get(
-      `${getApiBaseUrl()}/applications/me/${id}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-    setApplication(data);
+    try {
+      await axios.patch(
+        `${getApiBaseUrl()}/applications/me/${id}/resume`,
+        formData,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      const { data } = await axios.get(
+        `${getApiBaseUrl()}/applications/me/${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      setApplication(data);
+      setError(null);
+    } catch (error) {
+      setError(readError(error, 'Could not replace the resume.'));
+    }
   }
   const token = getAccessToken();
   return (
@@ -101,7 +126,7 @@ export default function Application() {
         )}
         {application && (
           <span className={`${classes.badge} ${classes[application.status]}`}>
-            {application.status}
+            {formatLabel(application.status)}
           </span>
         )}
         {application?.coverLetter && (
@@ -122,25 +147,33 @@ export default function Application() {
                 router.push('/Login');
                 return;
               }
-              await axios.patch(
-                `${getApiBaseUrl()}/applications/me/${id}`,
-                { coverLetter },
-                {
-                  headers: { Authorization: `Bearer ${token}` },
-                },
-              );
-              const { data } = await axios.get(
-                `${getApiBaseUrl()}/applications/me/${id}`,
-                {
-                  headers: { Authorization: `Bearer ${token}` },
-                },
-              );
-              setApplication(data);
-              setCoverLetter(data.coverLetter ?? '');
+              try {
+                await axios.patch(
+                  `${getApiBaseUrl()}/applications/me/${id}`,
+                  { coverLetter },
+                  {
+                    headers: { Authorization: `Bearer ${token}` },
+                  },
+                );
+                const { data } = await axios.get(
+                  `${getApiBaseUrl()}/applications/me/${id}`,
+                  {
+                    headers: { Authorization: `Bearer ${token}` },
+                  },
+                );
+                setApplication(data);
+                setCoverLetter(data.coverLetter ?? '');
+                setError(null);
+              } catch (error) {
+                setError(readError(error, 'Could not save the cover letter.'));
+              }
             }}
           >
             <Textarea
-              classNames={{ input: classes.field, label: classes.fieldLabel }}
+              classNames={{
+                input: classes.cardField,
+                label: classes.fieldLabel,
+              }}
               value={coverLetter}
               onChange={(event) => setCoverLetter(event.target.value)}
             ></Textarea>
@@ -176,10 +209,14 @@ export default function Application() {
                 router.push('/Login');
                 return;
               }
-              await axios.delete(`${getApiBaseUrl()}/applications/me/${id}`, {
-                headers: { Authorization: `Bearer ${token}` },
-              });
-              router.push('/candidate/applications');
+              try {
+                await axios.delete(`${getApiBaseUrl()}/applications/me/${id}`, {
+                  headers: { Authorization: `Bearer ${token}` },
+                });
+                router.push('/candidate/applications');
+              } catch (error) {
+                setError(readError(error, 'Could not withdraw the application.'));
+              }
             }}
           >
             Withdraw application

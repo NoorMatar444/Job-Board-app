@@ -1,0 +1,267 @@
+.page {
+  --navy: #0b0d24;
+  --paper: #fbf8f1;
+  --ink: #14173a;
+  --gold: #f5c26b;
+  --brand: #555af1;
+  --mono: var(--font-geist-mono);
+  --gold-deep: #c8891f;
+  --violet: #8b5cf6;
+
+  min-height: 100vh;
+  padding: 48px 24px 64px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  color: white;
+
+  background:
+    radial-gradient(circle at 10% 5%, rgba(85, 90, 241, 0.45), transparent 38%),
+    linear-gradient(160deg, var(--navy), #32195f 60%, var(--violet));
+
+  position: relative;
+  isolation: isolate;
+}
+
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+
+  background-size: 44px 44px;
+
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    black 0%,
+    transparent 75%
+  );
+}
+
+.inner {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.back {
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.primary,
+.ghost,
+.danger {
+  border: none;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+
+.primary {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.ghost {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.danger {
+  background: transparent;
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+}
+
+.primary:disabled,
+.ghost:disabled,
+.danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row,
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 18px 22px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.jobTitle {
+  font-weight: 750;
+  margin-right: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions a,
+.actions button {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(20, 23, 58, 0.15);
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.badge {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.draft {
+  background: rgba(245, 194, 107, 0.28);
+  color: var(--gold-deep);
+}
+
+.published,
+.reviewing {
+  background: rgba(85, 90, 241, 0.12);
+  color: var(--brand);
+}
+
+.closed,
+.archived,
+.pending {
+  background: rgba(20, 23, 58, 0.08);
+  color: var(--ink);
+}
+
+.accepted {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.rejected {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.featured {
+  background: rgba(245, 194, 107, 0.4);
+  color: var(--gold-deep);
+}
+
+.empty {
+  padding: 48px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  font-family: var(--mono);
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink);
+}
+
+.meta {
+  margin: 0;
+  color: rgba(20, 23, 58, 0.75);
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: white;
+}
+
+.file {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 26px;
+  }
+}

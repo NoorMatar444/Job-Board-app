@@ -7,7 +7,7 @@ export const jobFilterSchema = z.object({
   country: z.string(),
   skills: z.string(),
   employmentType: z
-    .enum(['full_time', 'part_Time', 'contract', 'internship', 'freelance'])
+    .enum(['full_time', 'part_time', 'contract', 'internship', 'freelance'])
     .optional()
     .or(z.literal('')),
   workPlaceTypeEnum: z

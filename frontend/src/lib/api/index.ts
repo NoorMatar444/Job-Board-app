@@ -1,1 +1,1 @@
-export { ApiError, type NestErrorBody } from "./errors";
+export { ApiError, readApiError, type NestErrorBody } from "./errors";

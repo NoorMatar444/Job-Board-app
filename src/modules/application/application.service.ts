@@ -201,15 +201,15 @@ export class ApplicationService {
       update: { resumeKey: key },
       options: { new: true },
     });
-    await this.S3BucketService.deleteFile({ key: application.resumeKey });
     if (!replaceResume) {
-      await this.S3BucketService.deleteFile({ key: file as unknown as string });
+      await this.S3BucketService.deleteFile({ key });
       throw new NotFoundException('resumeKey does not exist');
     }
+    await this.S3BucketService.deleteFile({ key: application.resumeKey });
     const resumeUrl = await this.S3BucketService.createPresignedGetFile({
-      key: file as unknown as string,
+      key,
     });
-    return { replaceResume, resumeUrl };
+    return { ...replaceResume.toObject(), resumeUrl };
   }
   async withdraw(candidateId: string, applicationId: string) {
     const application = await this.ApplicationRepo.findOne({

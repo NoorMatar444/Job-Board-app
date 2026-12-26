@@ -70,6 +70,11 @@ export default function JobPage() {
     if (!job || !file) {
       return;
     }
+    if (file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024) {
+      setApplyError('Choose a PDF of 5 MB or less.');
+      return;
+    }
+    setApplying(true);
     const data = new FormData();
     data.append('file', file);
     if (coverLetter.trim()) {
@@ -215,13 +220,10 @@ export default function JobPage() {
                 </span>
               ))}
             </div>
-          </div>
-          {getAccessRole() === 'candidate' ? (
-            <div className={classes.body}>
-              {applied ? (
+            {getAccessRole() === 'candidate' ? (
+              applied ? (
                 <>
                   <p className={classes.sent}>Application sent </p>
-
                   <Link
                     className={classes.sentLink}
                     href="/candidate/applications"
@@ -234,7 +236,6 @@ export default function JobPage() {
                   className={classes.apply}
                   onSubmit={(event) => {
                     event.preventDefault();
-                    setApplying(true);
                     void handleApply();
                   }}
                 >
@@ -271,15 +272,16 @@ export default function JobPage() {
                   </Button>
                   {applyError && <Text c="red">{applyError}</Text>}
                 </form>
-              )}
-            </div>
-          ) : (
-            <div className={classes.body}>
-              <Button onClick={() => router.push('/Login')}>
+              )
+            ) : getAccessRole() === null ? (
+              <Button
+                className={classes.applyButton}
+                onClick={() => router.push('/Login')}
+              >
                 Log in to apply
               </Button>
-            </div>
-          )}
+            ) : null}
+          </div>
 
           <div className={classes.stub}>
             <div>

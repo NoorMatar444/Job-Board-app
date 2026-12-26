@@ -106,7 +106,10 @@ export class UserService {
       update: { logo: key },
       options: { new: true, projection: '-password' },
     });
-    return uploadedLogo;
+    if (!uploadedLogo) {
+      throw new NotFoundException('user does not exist');
+    }
+    return this.getMyProfile(userId);
   }
   async removeLogo(userId: string) {
     const user = await this.UserRepo.findOne({ filter: { _id: userId } });

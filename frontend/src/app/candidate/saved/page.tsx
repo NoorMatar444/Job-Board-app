@@ -5,7 +5,7 @@ import axios from 'axios';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@mantine/core';
-import { getAccessToken } from '@/lib/auth/tokens';
+import { getAccessRole, getAccessToken } from '@/lib/auth/tokens';
 import { useRouter } from 'next/navigation';
 import classes from '../applications/applications.module.css';
 
@@ -17,23 +17,34 @@ export default function SavedJob() {
   const router = useRouter();
   const [savedJob, setSavedJob] = useState<SavedJob[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
     const token = getAccessToken();
     if (!token) {
       router.replace('/Login');
       return;
     }
+    if (getAccessRole() !== 'candidate') {
+      router.replace('/');
+      return;
+    }
     axios
       .get(`${getApiBaseUrl()}/saved-jobs/me`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      .then(({ data }) => setSavedJob(data));
+      .then(({ data }) => setSavedJob(data))
+      .catch(() => setError('Could not load saved jobs.'))
+      .finally(() => setLoading(false));
   }, [router]);
 
   return (
     <div className={classes.page}>
-      {savedJob.length === 0 && <p className={classes.empty}>No saved jobs.</p>}
+      {loading && <p className={classes.empty}>Loading</p>}
+      {!loading && savedJob.length === 0 && (
+        <p className={classes.empty}>No saved jobs.</p>
+      )}
       {error && <p>{error}</p>}
+      <div className={classes.list}>
       {savedJob.map((item) =>
         item.job ? (
           <div key={item._id} className={classes.row}>
@@ -63,7 +74,7 @@ export default function SavedJob() {
                     axios.isAxiosError(error) &&
                     error.response?.status === 404
                   ) {
-                    setError(`application does not exist`);
+                    setError(`you have not saved this job`);
                     setSavedJob((current) =>
                       current.filter((row) => row._id !== item._id),
                     );
@@ -77,6 +88,7 @@ export default function SavedJob() {
           </div>
         ) : null,
       )}
+      </div>
     </div>
   );
 }

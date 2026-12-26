@@ -2,7 +2,7 @@
 
 import { getApiBaseUrl } from '@/lib/env';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { jobFilterSchema, jobFilterSchemaType } from './schema/jobFilterSchema';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -48,7 +48,7 @@ const formatLabel = (value: string) => {
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 };
 
-export default function Jobs() {
+function Jobs() {
   const [jobs, setJobs] = useState<PublicJob[]>([]);
   const [error, setError] = useState<string[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -177,31 +177,33 @@ export default function Jobs() {
 
     return () => window.clearTimeout(timeoutId);
   }, [searchParams, reset, fetchJobs]);
-  const token = getAccessToken();
+  const [token, setToken] = useState<string | null>(null);
   useEffect(() => {
-    if (getAccessRole() !== 'candidate') {
+    const accessToken = getAccessToken();
+    setToken(accessToken);
+    if (getAccessRole() !== 'candidate' || !accessToken) {
       return;
-    } else {
-      const data = axios
-        .get(`${getApiBaseUrl()}/saved-jobs/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        .then(({ data }) => {
-          const ids = data.flatMap((item: { job?: { _id: string } | null }) =>
-            item.job ? [item.job._id] : [],
-          );
-          setSavedIds(ids);
-        });
     }
+    void axios
+      .get(`${getApiBaseUrl()}/saved-jobs/me`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      .then(({ data }) => {
+        const ids = data.flatMap((item: { job?: { _id: string } | null }) =>
+          item.job ? [item.job._id] : [],
+        );
+        setSavedIds(ids);
+      });
   }, []);
   async function toggleSave(jobId: string) {
-    if (!token) {
+    const accessToken = getAccessToken();
+    if (!accessToken) {
       router.push('/Login');
       return;
     }
     if (savedIds.includes(jobId)) {
       await axios.delete(`${getApiBaseUrl()}/saved-jobs/jobs/${jobId}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${accessToken}` },
       });
       setSavedIds((current) => current.filter((id) => id !== jobId));
       return;
@@ -211,7 +213,7 @@ export default function Jobs() {
           `${getApiBaseUrl()}/saved-jobs/jobs/${jobId}`,
           {},
           {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${accessToken}` },
           },
         );
         setSavedIds((current) => [...current, jobId]);
@@ -233,7 +235,16 @@ export default function Jobs() {
           Where are you flying{' '}
           <span className={classes.titleAccent}>next?</span>
         </h1>
-
+        {getAccessRole() === 'candidate' && (
+          <p className={classes.nav}>
+            <Link className={classes.navLink} href="/candidate/applications">
+              My applications
+            </Link>
+            <Link className={classes.navLink} href="/candidate/saved">
+              Saved
+            </Link>
+          </p>
+        )}
         <form className={classes.console} onSubmit={handleSubmit(jobLoads)}>
           <Controller
             name="keyword"
@@ -329,7 +340,7 @@ export default function Jobs() {
                 placeholder="Any"
                 data={[
                   { value: 'full_time', label: 'Full time' },
-                  { value: 'part_Time', label: 'Part time' },
+                  { value: 'part_time', label: 'Part time' },
                   { value: 'contract', label: 'Contract' },
                   { value: 'internship', label: 'Internship' },
                   { value: 'freelance', label: 'Freelance' },
@@ -496,9 +507,10 @@ export default function Jobs() {
 
                 {/* Left ticket section */}
                 <div className={classes.ticketMain}>
-                  {!token ||
-                    (getAccessToken() !== 'candidate' && (
-                      <Button
+                  {(!token || getAccessRole() === 'candidate') && (
+                      <button
+                        type="button"
+                        className={`${classes.heart} ${savedIds.includes(job._id) ? classes.heartSaved : ''}`}
                         onClick={(event) => {
                           event.stopPropagation();
                           void toggleSave(job._id);
@@ -508,14 +520,13 @@ export default function Jobs() {
                         }}
                       >
                         <Heart
-                          className={`${classes.heart} ${savedIds.includes(job._id) ? classes.heartSaved : ''}`}
                           size={18}
                           fill={
                             savedIds.includes(job._id) ? 'currentColor' : 'none'
                           }
                         />
-                      </Button>
-                    ))}
+                      </button>
+                    )}
                   <div className={classes.route}>
                     <div>
                       <div className={classes.code}>{cityCode}</div>
@@ -593,5 +604,13 @@ export default function Jobs() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function JobsPage() {
+  return (
+    <Suspense fallback={null}>
+      <Jobs />
+    </Suspense>
   );
 }

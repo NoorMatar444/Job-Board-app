@@ -4,11 +4,12 @@ import classes from './applications.module.css';
 import { getAccessToken } from '@/lib/auth/tokens';
 import axios from 'axios';
 import { getApiBaseUrl } from '@/lib/env';
-import { useEffect, useState } from 'react';
-import { Alert, Anchor, List, Select, Title } from '@mantine/core';
+import { Suspense, useEffect, useState } from 'react';
+import { Alert, Anchor, Select } from '@mantine/core';
 import Link from 'next/link';
 import { NestErrorBody } from '@/lib/api';
 import { CircleAlert } from 'lucide-react';
+import { getAccessRole } from '@/lib/auth/tokens';
 type MyApplication = {
   _id: string;
   status: string;
@@ -16,7 +17,7 @@ type MyApplication = {
   resumeUrl: string;
   job: { _id: string; title: string; slug: string; status: string } | null;
 };
-export default function Applications() {
+function Applications() {
   const params = useSearchParams();
   const status = params.get('status') ?? '';
   const [applications, setApplications] = useState<MyApplication[]>([]);
@@ -31,6 +32,10 @@ export default function Applications() {
     const token = getAccessToken();
     if (token === null) {
       router.replace('/Login');
+      return;
+    }
+    if (getAccessRole() !== 'candidate') {
+      router.replace('/');
       return;
     }
     async function load() {
@@ -137,5 +142,13 @@ export default function Applications() {
         applications.length === 0 && <div className={classes.empty}>No applications yet</div>
       )}
     </div>
+  );
+}
+
+export default function ApplicationsPage() {
+  return (
+    <Suspense fallback={null}>
+      <Applications />
+    </Suspense>
   );
 }

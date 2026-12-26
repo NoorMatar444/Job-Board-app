@@ -437,6 +437,25 @@
   background: var(--brand);
   color: white;
 }
+
+.nav {
+  display: flex;
+  gap: 18px;
+  margin: 0 0 8px;
+}
+
+.navLink {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  color: white;
+}
 /* Small screens */
 @media (max-width: 720px) {
   .console {

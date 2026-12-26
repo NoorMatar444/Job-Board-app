@@ -1,8 +1,21 @@
+import axios from "axios";
+
 export type NestErrorBody = {
   statusCode?: number;
   message?: string | string[];
   error?: string;
 };
+
+export function readApiError(
+  error: unknown,
+  fallback = "Could not reach the server. Check your connection and try again.",
+): string[] {
+  if (axios.isAxiosError<NestErrorBody>(error) && error.response) {
+    const message = error.response.data?.message ?? error.message;
+    return Array.isArray(message) ? message : [message];
+  }
+  return [fallback];
+}
 
 export class ApiError extends Error {
   readonly status: number;

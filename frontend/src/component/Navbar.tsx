@@ -22,8 +22,11 @@ export default function Navbar() {
   const [role, setRole] = useState<string | null>(null);
   const [opened, { toggle, close }] = useDisclosure();
   useEffect(() => {
-    setRole(getAccessRole());
-    close();
+    queueMicrotask(() => {
+      // keeps the effect but moves what is inside out of the effect.
+      setRole(getAccessRole());
+      close();
+    });
   }, [pathname, close]);
   function handleLogout() {
     clearAuthTokens();
@@ -39,6 +42,7 @@ export default function Navbar() {
   if (HIDDEN_ON.includes(pathname)) {
     return null;
   }
+  
   return (
     <header className={classes.bar} data-open={opened}>
       <div className={classes.inner}>
@@ -73,7 +77,20 @@ export default function Navbar() {
               </Link>
             </>
           )}
+          {role === 'employer' && (
+            <>
+              <Link
+                className={`${classes.link} ${isActive('/employer/jobs') ? classes.active : ''}`}
+                href={'/employer/jobs'}
+              >My jobs</Link>
+              <Link
+                className={`${classes.link} ${isActive('/employer/profile') ? classes.active : ''}`}
+                href={'/employer/profile'}
+              >Profile</Link>
+            </>
+          )}
         </nav>
+
         <div className={classes.actions}>
           {role && (
             <>

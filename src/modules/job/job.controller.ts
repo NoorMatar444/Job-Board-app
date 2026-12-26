@@ -43,6 +43,13 @@ export class JobController {
     return this.jobService.listMyJobs(user._id.toString(), query);
   }
 
+  @Get('me/:id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(RoleEnum.EMPLOYER)
+  getMyJob(@currentUser() user: HydratedUser, @Param('id') id: string) {
+    return this.jobService.getMyJob(user._id.toString(), id);
+  }
+
   @Get()
   listJobs(@Query() query: ListJobsQueryDto) {
     return this.jobService.listJobs(query);

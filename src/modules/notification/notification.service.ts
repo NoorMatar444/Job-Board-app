@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Types } from 'mongoose';
 import { ApplicationStatusEnum } from '../../common/enums/application.enum.js';
@@ -12,6 +12,7 @@ import { NotificationGateway } from './notification.gateway.js';
 export class NotificationService {
   constructor(
     private readonly NotificationRepo: NotificationRepo,
+    @Inject(forwardRef(() => NotificationGateway))
     private readonly NotificationGateway: NotificationGateway,
     private readonly eventEmitter: EventEmitter2,
   ) {}

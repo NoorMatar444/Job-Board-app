@@ -4,14 +4,13 @@ import {
   Inject,
   Injectable,
   NotFoundException,
-  UnauthorizedException,
   forwardRef,
 } from '@nestjs/common';
 import { CreateJobDto, ListJobsQueryDto, ListMyJobsQueryDto, UpdateJobDto } from './job.dto.js';
 import { JobRepo } from '../../repo/job.repo.js';
 import { UserRepo } from '../../repo/user.repo.js';
 import { S3BucketService } from '../../services/s3Bucket.service.js';
-import { StatusEnum } from '../../common/enums/job.enum.js';
+import { EmploymentTypeEnum, StatusEnum } from '../../common/enums/job.enum.js';
 import { HydratedJob, Job } from '../../model/Job.model.js';
 import { QueryFilter, Types } from 'mongoose';
 import { ApplicationRepo } from '../../repo/application.repo.js';
@@ -48,7 +47,7 @@ export class JobService {
   async updateJob(employerId: string, jobId: string, body: UpdateJobDto) {
     const job = await this.getOwnedJob(employerId, jobId);
     if (job.status === StatusEnum.ARCHIVED || job.status === StatusEnum.CLOSED) {
-      throw new UnauthorizedException('can not update archived or closed jobs');
+      throw new ForbiddenException('can not update archived or closed jobs');
     }
     if (job.status === StatusEnum.DRAFT || job.status === StatusEnum.PUBLISHED) {
       const update: UpdateJobDto & { slug?: string } = { ...body };
@@ -58,23 +57,25 @@ export class JobService {
       const updatedJob = await this.JobRepo.findOneAndUpdate({
         filter: { _id: jobId, employer: new Types.ObjectId(employerId) },
         update,
+        options: { new: true },
       });
       return updatedJob;
     }
+    throw new ForbiddenException('can not update archived or closed jobs');
   }
   async publishJob(employerId: string, jobId: string) {
     const job = await this.getOwnedJob(employerId, jobId);
     if (job.status === StatusEnum.DRAFT) {
-      await this.JobRepo.findOneAndUpdate({
+      return this.JobRepo.findOneAndUpdate({
         filter: { _id: jobId, employer: new Types.ObjectId(employerId) },
         update: {
           status: StatusEnum.PUBLISHED,
           publishedAt: new Date(),
         },
+        options: { new: true },
       });
-    } else {
-      throw new ForbiddenException('the status has to be draft');
     }
+    throw new ForbiddenException('the status has to be draft');
   }
   async featureJob(employerId: string, jobId: string, customerEmail: string) {
     const job = await this.getOwnedJob(employerId, jobId);
@@ -129,37 +130,42 @@ export class JobService {
   }
   async closeJob(employerId: string, jobId: string) {
     const job = await this.getOwnedJob(employerId, jobId);
-    if (job.status === StatusEnum.PUBLISHED) {
-      await this.JobRepo.findOneAndUpdate({
-        filter: { _id: jobId, employer: new Types.ObjectId(employerId) },
-        update: { status: StatusEnum.CLOSED, closedAt: new Date() },
-      });
-      const applications = await this.ApplicationRepo.findAll({
-        filter: { job: new Types.ObjectId(jobId) },
-      });
-      const recipientIds = [
-        ...new Set(
-          applications.map((application) => application.candidate.toString()),
-        ),
-      ];
-      if (recipientIds.length) {
-        await this.NotificationService.notifyJobClosed(
-          recipientIds,
-          employerId,
-          jobId,
-          job.title,
-        );
-      }
+    if (job.status !== StatusEnum.PUBLISHED) {
+      throw new ForbiddenException('the status has to be published');
     }
+    const closedJob = await this.JobRepo.findOneAndUpdate({
+      filter: { _id: jobId, employer: new Types.ObjectId(employerId) },
+      update: { status: StatusEnum.CLOSED, closedAt: new Date() },
+      options: { new: true },
+    });
+    const applications = await this.ApplicationRepo.findAll({
+      filter: { job: new Types.ObjectId(jobId) },
+    });
+    const recipientIds = [
+      ...new Set(
+        applications.map((application) => application.candidate.toString()),
+      ),
+    ];
+    if (recipientIds.length) {
+      await this.NotificationService.notifyJobClosed(
+        recipientIds,
+        employerId,
+        jobId,
+        job.title,
+      );
+    }
+    return closedJob;
   }
   async archiveJob(employerId: string, jobId: string) {
     const job = await this.getOwnedJob(employerId, jobId);
-    if (job.status === StatusEnum.DRAFT || job.status === StatusEnum.CLOSED) {
-      await this.JobRepo.findOneAndUpdate({
-        filter: { _id: jobId, employer: new Types.ObjectId(employerId) },
-        update: { status: StatusEnum.ARCHIVED },
-      });
+    if (job.status !== StatusEnum.DRAFT && job.status !== StatusEnum.CLOSED) {
+      throw new ForbiddenException('only draft or closed jobs can be archived');
     }
+    return this.JobRepo.findOneAndUpdate({
+      filter: { _id: jobId, employer: new Types.ObjectId(employerId) },
+      update: { status: StatusEnum.ARCHIVED },
+      options: { new: true },
+    });
   }
   async listMyJobs(employerId: string, query: ListMyJobsQueryDto = {}) {
     const filter: QueryFilter<Job> = {
@@ -168,10 +174,15 @@ export class JobService {
     if (query.status) {
       filter.status = query.status;
     }
-    return this.JobRepo.findAll({
+    const jobs = await this.JobRepo.findAll({
       filter,
       options: { sort: { createdAt: -1 } },
     });
+    return jobs.map((job: HydratedJob) => this.toEmployerJob(job));
+  }
+  async getMyJob(employerId: string, jobId: string) {
+    const job = await this.getOwnedJob(employerId, jobId);
+    return this.toEmployerJob(job);
   }
   async listJobs(query: ListJobsQueryDto = {}) {
     const filter: QueryFilter<Job> = {
@@ -190,7 +201,20 @@ export class JobService {
       // Nest this $or in $and so it does not overwrite the expiry $or above.
       filter.$and = [{ $or: [{ title: keyword }, { description: keyword }] }];
     }
-    if (query.employmentType) {
+    if (query.employmentType === EmploymentTypeEnum.PART_TIME) {
+      // Older rows may still store the previous part_Time spelling.
+      filter.$and = [
+        ...(filter.$and ?? []),
+        {
+          employmentType: {
+            $in: [
+              EmploymentTypeEnum.PART_TIME,
+              'part_Time' as EmploymentTypeEnum,
+            ],
+          },
+        },
+      ];
+    } else if (query.employmentType) {
       filter.employmentType = query.employmentType;
     }
     if (query.workPlaceTypeEnum) {
@@ -224,7 +248,7 @@ export class JobService {
       options: { sort: { featuredUntil: -1, publishedAt: -1 } },
     });
     return jobs.map((job: HydratedJob) => {
-      const plain = job.toObject();
+      const plain = this.normalizeEmploymentType(job.toObject());
       if (plain.salary && plain.salary.isPublic === false) {
         plain.salary = { isPublic: false };
       }
@@ -253,7 +277,7 @@ export class JobService {
       filter: { _id: job.employer },
       projection: 'companyName logo',
     });
-    const plain = job.toObject();
+    const plain = this.normalizeEmploymentType(job.toObject());
     if (plain.salary && plain.salary.isPublic === false) {
       plain.salary = { isPublic: false };
     }
@@ -277,6 +301,23 @@ export class JobService {
       companyName: employer?.companyName,
       logo: employer?.logo,
       isFeatured,
+    };
+  }
+  private normalizeEmploymentType<T extends { employmentType?: string }>(
+    job: T,
+  ): T {
+    if (job.employmentType === 'part_Time') {
+      return { ...job, employmentType: EmploymentTypeEnum.PART_TIME };
+    }
+    return job;
+  }
+  private toEmployerJob(job: HydratedJob) {
+    const plain = this.normalizeEmploymentType(job.toObject());
+    return {
+      ...plain,
+      isFeatured: Boolean(
+        plain.featuredUntil && plain.featuredUntil > new Date(),
+      ),
     };
   }
   async getOwnedJob(employerId: string, jobId: string) {
