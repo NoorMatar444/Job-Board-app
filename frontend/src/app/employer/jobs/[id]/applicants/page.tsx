@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import classes from '../../../employer.module.css';
+import { useNotifications } from '@/providers/notification-provider';
 
 type Applicant = {
   _id: string;
@@ -33,7 +34,7 @@ function ApplicantsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string[] | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
-
+  const { lastNotification } = useNotifications();
   const loadApplicants = useCallback(async () => {
     const token = getAccessToken();
     if (!token) {
@@ -85,8 +86,22 @@ function ApplicantsPage() {
     }, 0);
     return () => window.clearTimeout(timeoutId);
   }, [loadApplicants]);
-
-  async function changeStatus(nextStatus: string | null, applicationId: string) {
+  useEffect(() => {
+    if (!lastNotification || typeof id !== 'string') return;
+    if (
+      lastNotification.type === 'application_received' &&
+      lastNotification.job === id
+    ) {
+      const timeoutId = window.setTimeout(() => {
+        void loadApplicants();
+      }, 0);
+      return () => window.clearTimeout(timeoutId);
+    }
+  }, [id, lastNotification, loadApplicants]);
+  async function changeStatus(
+    nextStatus: string | null,
+    applicationId: string,
+  ) {
     const token = getAccessToken();
     if (!token) {
       router.replace('/Login');
@@ -189,7 +204,11 @@ function ApplicantsPage() {
                   <p className={classes.meta}>{application.coverLetter}</p>
                 )}
                 <div className={classes.actions}>
-                  <a href={application.resumeUrl} target="_blank" rel="noreferrer">
+                  <a
+                    href={application.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     Resume
                   </a>
                 </div>

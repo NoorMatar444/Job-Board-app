@@ -6,6 +6,8 @@ import { AppMantineProvider } from '@/providers/mantine-provider';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import Navbar from '@/component/Navbar';
+import NotificationProvider from '@/providers/notification-provider';
+import { Suspense } from 'react';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -31,8 +33,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
         <QueryProvider>
           <AppMantineProvider>
-            <Navbar />
-            {children}
+            <Suspense fallback={null}>
+              <NotificationProvider>
+                <Navbar />
+                {children}
+              </NotificationProvider>
+            </Suspense>
           </AppMantineProvider>
         </QueryProvider>
       </body>

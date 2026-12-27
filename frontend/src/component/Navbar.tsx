@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import classes from './navbar.module.css';
+import NotificationBell from './NotificationBell';
 const HIDDEN_ON = [
   '/Login',
   '/Signup',
@@ -42,7 +43,7 @@ export default function Navbar() {
   if (HIDDEN_ON.includes(pathname)) {
     return null;
   }
-  
+
   return (
     <header className={classes.bar} data-open={opened}>
       <div className={classes.inner}>
@@ -82,11 +83,15 @@ export default function Navbar() {
               <Link
                 className={`${classes.link} ${isActive('/employer/jobs') ? classes.active : ''}`}
                 href={'/employer/jobs'}
-              >My jobs</Link>
+              >
+                My jobs
+              </Link>
               <Link
                 className={`${classes.link} ${isActive('/employer/profile') ? classes.active : ''}`}
                 href={'/employer/profile'}
-              >Profile</Link>
+              >
+                Profile
+              </Link>
             </>
           )}
         </nav>
@@ -115,6 +120,7 @@ export default function Navbar() {
             </>
           )}
         </div>
+        {role && <NotificationBell></NotificationBell>}
         <Burger
           opened={opened}
           onClick={toggle}

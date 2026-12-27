@@ -6,9 +6,10 @@ import { Button, Textarea } from '@mantine/core';
 import axios from 'axios';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import classes from '../applications.module.css';
 import type { NestErrorBody } from '@/lib/api';
+import { useNotifications } from '@/providers/notification-provider';
 
 function formatLabel(value: string) {
   const formatted = value.replaceAll('_', ' ').toLowerCase();
@@ -37,41 +38,55 @@ export default function Application() {
   const [file, setFile] = useState<File | null>(null);
   const [coverLetter, setCoverLetter] = useState('');
   const { id } = useParams();
+  const { lastNotification } = useNotifications();
 
+  const load = useCallback(async () => {
+    const token = getAccessToken();
+    if (!token) {
+      router.push('/Login');
+      return;
+    }
+    if (getAccessRole() !== 'candidate') {
+      router.replace('/');
+      return;
+    }
+    try {
+      const { data } = await axios.get(
+        `${getApiBaseUrl()}/applications/me/${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      setApplication(data);
+      setCoverLetter(data.coverLetter ?? '');
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        setError(`application does not exist`);
+        return;
+      }
+      setError(readError(error, 'Could not load the application.'));
+    }
+  }, [id, router]);
   useEffect(() => {
     if (typeof id !== 'string') return;
-
-    async function load() {
-      const token = getAccessToken();
-      if (!token) {
-        router.push('/Login');
-        return;
-      }
-      if (getAccessRole() !== 'candidate') {
-        router.replace('/');
-        return;
-      }
-      try {
-        const { data } = await axios.get(
-          `${getApiBaseUrl()}/applications/me/${id}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-        setApplication(data);
-        setCoverLetter(data.coverLetter ?? '');
-      } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 404) {
-          setError(`application does not exist`);
-          return;
-        }
-        setError(readError(error, 'Could not load the application.'));
-      }
+    const timeoutId = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [id, load]);
+  useEffect(() => {
+    if (!lastNotification || typeof id !== 'string') return;
+    if (
+      lastNotification.application === id &&
+      (lastNotification.type === 'application_status_changed' ||
+        lastNotification.type === 'job_closed')
+    ) {
+      const timeoutId = window.setTimeout(() => {
+        void load();
+      }, 0);
+      return () => window.clearTimeout(timeoutId);
     }
-
-    void load();
-  }, [id, router]);
-
+  }, [id, lastNotification, load]);
   const canEdit = application?.status === 'pending';
   async function handleReplace() {
     const token = getAccessToken();
@@ -215,7 +230,9 @@ export default function Application() {
                 });
                 router.push('/candidate/applications');
               } catch (error) {
-                setError(readError(error, 'Could not withdraw the application.'));
+                setError(
+                  readError(error, 'Could not withdraw the application.'),
+                );
               }
             }}
           >

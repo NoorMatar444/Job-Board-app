@@ -1,15 +1,15 @@
 'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
-import classes from './applications.module.css';
-import { getAccessToken } from '@/lib/auth/tokens';
-import axios from 'axios';
-import { getApiBaseUrl } from '@/lib/env';
-import { Suspense, useEffect, useState } from 'react';
-import { Alert, Anchor, Select } from '@mantine/core';
-import Link from 'next/link';
 import { NestErrorBody } from '@/lib/api';
+import { getAccessRole, getAccessToken } from '@/lib/auth/tokens';
+import { getApiBaseUrl } from '@/lib/env';
+import { useNotifications } from '@/providers/notification-provider';
+import { Alert, Anchor, Select } from '@mantine/core';
+import axios from 'axios';
 import { CircleAlert } from 'lucide-react';
-import { getAccessRole } from '@/lib/auth/tokens';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import classes from './applications.module.css';
 type MyApplication = {
   _id: string;
   status: string;
@@ -22,13 +22,14 @@ function Applications() {
   const status = params.get('status') ?? '';
   const [applications, setApplications] = useState<MyApplication[]>([]);
   const [error, setError] = useState<string[] | null>(null);
+  const { lastNotification } = useNotifications();
   function formatLabel(value: string) {
     const formatted = value.replaceAll('_', ' ').toLowerCase();
     return formatted.charAt(0).toUpperCase() + formatted.slice(1);
   }
 
   const router = useRouter();
-  useEffect(() => {
+  const load = useCallback(async () => {
     const token = getAccessToken();
     if (token === null) {
       router.replace('/Login');
@@ -38,39 +39,49 @@ function Applications() {
       router.replace('/');
       return;
     }
-    async function load() {
-      const token = getAccessToken();
-      if (getAccessToken() === null) {
-        router.replace('/Login');
-        return;
-      }
-      try {
-        const { data } = await axios.get(`${getApiBaseUrl()}/applications/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-          params:
-            status === 'pending' ||
-            status === 'reviewing' ||
-            status === 'accepted' ||
-            status === 'rejected'
-              ? { status }
-              : {},
-        });
-        setApplications(data);
-        setError(null);
-      } catch (error) {
-        if (axios.isAxiosError<NestErrorBody>(error) && error.response) {
-          const message = error.response.data?.message ?? error.message;
-          setError(Array.isArray(message) ? message : [message]);
-        } else {
-          setError([
-            'Could not reach the server. Check your connection and try again.',
-          ]);
-        }
+    try {
+      const { data } = await axios.get(`${getApiBaseUrl()}/applications/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+        params:
+          status === 'pending' ||
+          status === 'reviewing' ||
+          status === 'accepted' ||
+          status === 'rejected'
+            ? { status }
+            : {},
+      });
+      setApplications(data);
+      setError(null);
+    } catch (error) {
+      if (axios.isAxiosError<NestErrorBody>(error) && error.response) {
+        const message = error.response.data?.message ?? error.message;
+        setError(Array.isArray(message) ? message : [message]);
+      } else {
+        setError([
+          'Could not reach the server. Check your connection and try again.',
+        ]);
       }
     }
-    void load();
   }, [status, router]);
-
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [load]);
+  useEffect(() => {
+    if (!lastNotification) return;
+    if (
+      lastNotification.type === 'application_status_changed' ||
+      lastNotification.type === 'job_closed'
+    ) {
+      const timeoutId = window.setTimeout(() => {
+        void load();
+      }, 0);
+      return () => window.clearTimeout(timeoutId);
+    }
+  }, [lastNotification, load]);
+  
   return (
     <div className={classes.page}>
       <Select
@@ -119,7 +130,9 @@ function Applications() {
             >
               {formatLabel(item.status)}
             </Link>
-            <Anchor className={classes.resume} href={item.resumeUrl}>Resume</Anchor>
+            <Anchor className={classes.resume} href={item.resumeUrl}>
+              Resume
+            </Anchor>
           </div>
         ))}
       </div>
@@ -139,7 +152,9 @@ function Applications() {
           ))}
         </Alert>
       ) : (
-        applications.length === 0 && <div className={classes.empty}>No applications yet</div>
+        applications.length === 0 && (
+          <div className={classes.empty}>No applications yet</div>
+        )
       )}
     </div>
   );

@@ -9,6 +9,7 @@
   top: 0;
   z-index: 50;
   margin: 0;
+  overflow: visible;
 
   color: white;
   background:
@@ -28,6 +29,7 @@
   display: flex;
   align-items: center;
   gap: 32px;
+  overflow: visible;
 }
 
 .brand {
@@ -123,6 +125,12 @@
   flex-shrink: 0;
 }
 
+/* Bell is the sibling after .actions when a user is logged in. */
+.actions + :not(.burger) {
+  margin-left: -18px;
+  flex-shrink: 0;
+}
+
 .roleTag {
   padding: 4px 10px;
   border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
@@ -200,6 +208,14 @@
     flex-shrink: 0;
   }
 
+  .actions + :not(.burger) {
+    margin-left: auto;
+  }
+
+  .inner:has(.actions + :not(.burger)) .burger {
+    margin-left: 8px;
+  }
+
   .links,
   .actions {
     display: none;
@@ -211,6 +227,7 @@
     align-items: center;
     padding-top: 12px;
     padding-bottom: 16px;
+    overflow: visible;
   }
 
   .bar[data-open='true'] .links,
