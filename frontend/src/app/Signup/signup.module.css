@@ -244,6 +244,31 @@
   box-shadow: 0 18px 40px -14px rgba(16, 185, 129, 0.7);
 }
 
+.confirmLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 50px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #494ef1, #8b5cf6);
+  box-shadow: 0 12px 30px -12px rgba(73, 78, 241, 0.7);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.confirmLink:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px -12px rgba(73, 78, 241, 0.8);
+}
+
 @media (max-width: 960px) {
   .shell {
     grid-template-columns: 1fr;

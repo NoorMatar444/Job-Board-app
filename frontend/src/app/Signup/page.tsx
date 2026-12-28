@@ -39,6 +39,7 @@ import type { NestErrorBody } from '@/lib/api';
 import { getApiBaseUrl } from '@/lib/env';
 import { GoogleButton } from '@/components/GoogleButton';
 import classes from './signup.module.css';
+import Link from 'next/link';
 
 const roles = [
   {
@@ -260,6 +261,9 @@ export default function Signup() {
                   >
                     Use a different email
                   </Button>
+                  <Link href="/ConfirmEmail" className={classes.confirmLink}>
+                    Go to Confirm Email
+                  </Link>
                 </Stack>
               </motion.div>
             ) : (

@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   confirmEmailSchema,
@@ -6,13 +7,18 @@ import {
 } from '../schema/confirmEmail.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import axios from 'axios';
-import { TextInput, Title } from '@mantine/core';
+import { Alert, TextInput, Title } from '@mantine/core';
 import { AtSign, BriefcaseBusiness } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import classes from './confirmEmail.module.css';
 import { motion } from 'motion/react';
+import { useRouter } from 'next/navigation';
+import { getApiBaseUrl } from '@/lib/env';
+import type { NestErrorBody } from '@/lib/api';
 
 export default function ConfirmEmail() {
+  const router = useRouter();
+  const [formError, setFormError] = useState<string[] | null>(null);
   const form = useForm<confirmEmailSchemaType>({
     defaultValues: {
       email: '',
@@ -21,14 +27,19 @@ export default function ConfirmEmail() {
     resolver: zodResolver(confirmEmailSchema),
   });
   async function handleConfirm(values: confirmEmailSchemaType) {
+    setFormError(null);
     try {
-      const res = await axios.post(
-        `http://localhost:3000/api/auth/confirmEmail`,
-        values,
-      );
-      console.log(res);
+      await axios.post(`${getApiBaseUrl()}/auth/confirmEmail`, values);
+      router.replace('/Login');
     } catch (error) {
-      console.log(error);
+      if (axios.isAxiosError<NestErrorBody>(error) && error.response) {
+        const message = error.response.data?.message ?? error.message;
+        setFormError(Array.isArray(message) ? message : [message]);
+        return;
+      }
+      setFormError([
+        'Could not reach the server. Check your connection and try again.',
+      ]);
     }
   }
 
@@ -115,7 +126,24 @@ export default function ConfirmEmail() {
                   </div>
                 )}
               />
-              <Button className={classes.submit} type="submit">
+              {formError && (
+                <Alert
+                  color="red"
+                  variant="light"
+                  title="Could not confirm email"
+                  withCloseButton
+                  onClose={() => setFormError(null)}
+                >
+                  {formError.map((message) => (
+                    <div key={message}>{message}</div>
+                  ))}
+                </Alert>
+              )}
+              <Button
+                className={classes.submit}
+                type="submit"
+                disabled={form.formState.isSubmitting}
+              >
                 Confirm Email
               </Button>
             </form>
